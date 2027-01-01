@@ -83,9 +83,9 @@ final class TableCsv
     {
         if (!is_finite($value) || $value < 0) {
             error_log('UsDebt: CSV amount is not a positive number; written as guarded text.');
-            return self::text(is_finite($value) ? number_format($value, 2, '.', '') : 'n/a');
+            return self::text(is_finite($value) ? Money::decimal($value) : 'n/a');
         }
-        return number_format($value, 2, '.', '');
+        return Money::decimal($value);
     }
 
     /**

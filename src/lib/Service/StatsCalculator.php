@@ -47,7 +47,7 @@ final class StatsCalculator
         }
         $first = $entries[0];
         $last = $entries[$workingDays - 1];
-        $delta = $last->totalDebt - $first->totalDebt;
+        $delta = Money::change($first->totalDebt, $last->totalDebt);
         // Calendar days from the first to the last reported day (weekends and holidays count).
         $totalDays = (int) (new DateTimeImmutable($first->effectiveDate))->diff(new DateTimeImmutable($last->effectiveDate))->days;
 

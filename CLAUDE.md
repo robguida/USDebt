@@ -53,6 +53,7 @@ Every PHP file under `src/lib` and `src/Public` must be named here. A test (`tes
         - **i.** `Service/TableCsv.php` — builds the CSV: the same rows as the Table (newest first), amounts as plain 2-decimal numbers, a guard against spreadsheet formulas, and the file name `our-us-debt_<start>_to_<end>[_per-person|_per-household].csv`.
         - **ii.** `Service/Clock.php` — "now" and "today" (America/New_York), read fresh each time it is asked, for the default date range, quick ranges, date pickers and the footer year. The real clock unless a fixed moment is passed in, which only tests do.
     - **k.** `Service/StatsCalculator.php`, `Service/ChartData.php`, `Service/Html.php` — stats, chart data shaping, safe HTML output.
+        - **i.** `Service/Money.php` — dollar amounts to the exact cent: the 2-decimal text for the page and the CSV (no `number_format` there, which prints some totals above about $35.18 trillion a cent high on PHP 8.4+), and the change between two totals, subtracted as whole cents.
     - **l.** `Service/PresidentService.php` — fixed list of presidential terms (name, term start and end dates, photo file name). Chart colours are not here.
     - **m.** `Service/ValidateDateTime.php` — date checks.
         - **i.** `Service/PopulationService.php` — Your Share: U.S. population and households for any day (straight line between yearly Census figures), and the debt divided by them. The latest figure (2025) is held for later dates, and the first (1993) for earlier ones; the footnote and the Stats note say so. A bad year entry is skipped and logged once (the line spans the gap). With fewer than 2 good years, `available()` is false and the page shows the total, with a logged warning.
@@ -145,6 +146,7 @@ Every PHP file under `src/lib` and `src/Public` must be named here. A test (`tes
 2. Tests live in `tests/` (outside `./src`): trend, cache, compare, client, front controller, views, stats and dates, presidents, share links and picture card, and the docs check (the §3 file map). Run with gd loaded (`php -d extension=gd vendor/bin/phpunit`) so the card tests run instead of skipping.
     - **a.** `tests/js/*.check.js` (for example `with-trend.check.js`, `trend-lines.check.js`, `per-format.check.js` for the dollar formatting, `tab-memory.check.js` for the saved-tab cookie, `tab-switch.check.js` for the checkbox wiring, which also counts the cookie writes) check the page script in Node. The view tests run it when Node is installed, and skip that part when it is not.
     - **b.** USD-10 tests: `tests/Unit/DownloadTest.php` (the CSV: rows match the Table, per modes, formula guard, quoting, file names, the 400 / 503 / 500 answers, the button) and `tests/Unit/PageUpdatesTest.php` (logo link, footer copyright, every off-site link in a new tab, the saved-tab checkbox and cookie path, and a Node run of the cookie code).
+    - **c.** `tests/Unit/MoneyTest.php`: hand-written amounts above $35.18 trillion, to the cent, on the Table, the Stats, the chart summary and the CSV. The cent error only shows on PHP 8.4 and newer, so run the suite on 8.5 too.
 3. New or changed behaviour needs tests.
 
 ## 9. Errors
