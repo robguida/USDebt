@@ -41,6 +41,7 @@ final class SubPathTest extends TestCase
             FrontControllerTest::source(),
             new CompareService(),
             ShareLinks::fromEnvironment(),
+            FrontControllerTest::clock(),
         ));
     }
 

@@ -8,6 +8,7 @@ use Throwable;
 use USDebt\Exception\UserFacingException;
 use USDebt\Http\Response;
 use USDebt\Model\RequestModel;
+use USDebt\Service\Clock;
 use USDebt\Service\CompareService;
 use USDebt\Service\DebtSource;
 use USDebt\Service\ShareText;
@@ -34,6 +35,7 @@ final class DownloadController
     public function __construct(
         private readonly DebtSource $debtSource,
         private readonly CompareService $compareService,
+        private readonly Clock $clock = new Clock(),
     ) {
     }
 
@@ -55,7 +57,7 @@ final class DownloadController
             if (array_key_exists('compare', $query) || array_key_exists('submit', $query)) {
                 throw new UserFacingException(self::NO_COMPARE);
             }
-            USDebtController::resolveRange($request);
+            USDebtController::resolveRange($request, $this->clock->today());
 
             $start = $request->getStartDate();
             $end = $request->getEndDate();

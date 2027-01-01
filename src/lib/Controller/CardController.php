@@ -11,6 +11,7 @@ use USDebt\Http\Response;
 use USDebt\Model\RequestModel;
 use USDebt\Service\CardCache;
 use USDebt\Service\CardRenderer;
+use USDebt\Service\Clock;
 use USDebt\Service\CompareService;
 use USDebt\Service\DebtRepository;
 use USDebt\Service\DebtSource;
@@ -50,6 +51,7 @@ final class CardController
         private readonly CompareService $compareService,
         private readonly CardRenderer $renderer,
         private readonly ?CardCache $cache = null,
+        private readonly Clock $clock = new Clock(),
     ) {
         $this->shareCards = new ShareCardBuilder($compareService);
     }
@@ -84,7 +86,7 @@ final class CardController
         try {
             FrontController::readRequest($request, $query, [], $this->compareService);
             if (!$request->isCompare()) {
-                USDebtController::resolveRange($request);
+                USDebtController::resolveRange($request, $this->clock->today());
             }
             if (!CardRenderer::gdAvailable()) {
                 throw new CardUnavailableException('The PHP gd extension with FreeType is not loaded.');
