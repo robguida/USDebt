@@ -18,6 +18,7 @@
 
 use USDebt\Service\ChartData;
 use USDebt\Service\Html;
+use USDebt\Service\Money;
 use USDebt\Service\ShareText;
 
 /* the trend lines and their projections, when the range has at least 2 days */
@@ -56,7 +57,7 @@ if (isset($by_key['curve'])) {
 }
 $last_text = count($trend_texts) - 1;
 
-$change = $last->totalDebt - $first->totalDebt;
+$change = Money::change($first->totalDebt, $last->totalDebt);
 $summary = sprintf(
     '%s went from %s on %s to %s on %s, a change of %s.',
     ShareText::summarySubject($per),

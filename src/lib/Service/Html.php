@@ -31,7 +31,8 @@ final class Html
     /** "$1,234.56" or "-$1,234.56". */
     public static function money(float $amount): string
     {
-        return ($amount < 0 ? '-$' : '$') . number_format(abs($amount), 2);
+        $text = Money::grouped(abs($amount));
+        return ($amount < 0 && $text !== '0.00' ? '-$' : '$') . $text;
     }
 
     /**
