@@ -143,7 +143,7 @@ final class YourShareTest extends TestCase
         $html = '';
         self::loggedWhile(function () use (&$html): void {
             $pop = PopulationService::fromYears([2003 => 0], [2003 => 1]);
-            $app = new FrontController(new \USDebt\Controller\USDebtController(FrontControllerTest::source(), new CompareService(null, $pop)));
+            $app = new FrontController(new \USDebt\Controller\USDebtController(FrontControllerTest::source(), new CompareService(null, $pop), new \USDebt\Service\ShareLinks(), FrontControllerTest::clock()));
             $html = $app->handle(['start_date' => '2000-01-04', 'end_date' => '2026-11-09', 'per' => 'person'], [])->body;
         });
         $chart = FrontControllerTest::chartJson($html);

@@ -31,7 +31,7 @@ final class DownloadTest extends TestCase
 
     private static function controller(?DebtSource $source = null): DownloadController
     {
-        return new DownloadController($source ?? FrontControllerTest::source(), new CompareService());
+        return new DownloadController($source ?? FrontControllerTest::source(), new CompareService(), FrontControllerTest::clock());
     }
 
     /** @return list<string> */
@@ -60,7 +60,7 @@ final class DownloadTest extends TestCase
 
     private static function page(array $query): string
     {
-        $app = new FrontController(new USDebtController(FrontControllerTest::source(), new CompareService(), ShareLinks::fromEnvironment()));
+        $app = new FrontController(new USDebtController(FrontControllerTest::source(), new CompareService(), ShareLinks::fromEnvironment(), FrontControllerTest::clock()));
         return $app->handle($query, [])->body;
     }
 
@@ -118,7 +118,7 @@ final class DownloadTest extends TestCase
 
     public function testNoDatesUsesThePagesDefaultRange(): void
     {
-        $r = self::controller(FrontControllerTest::sourceOf(new DebtEntry(date('Y-m-d'), 1.5e13)))->handle([]);
+        $r = self::controller(FrontControllerTest::sourceOf(new DebtEntry(FrontControllerTest::TODAY, 1.5e13)))->handle([]);
         self::assertSame(200, $r->status);
         self::assertMatchesRegularExpression('/filename="our-us-debt_\d{4}-\d\d-\d\d_to_\d{4}-\d\d-\d\d\.csv"/', $r->headers['Content-Disposition']);
     }
@@ -265,7 +265,7 @@ final class DownloadTest extends TestCase
 
     public function testNoIconOnCompare(): void
     {
-        $app = new FrontController(new USDebtController(FrontControllerTest::source(), new CompareService(), ShareLinks::fromEnvironment()));
+        $app = new FrontController(new USDebtController(FrontControllerTest::source(), new CompareService(), ShareLinks::fromEnvironment(), FrontControllerTest::clock()));
         $r = $app->handle(['compare' => '727506000,979966800'], []);
         self::assertSame(200, $r->status, 'the Compare view itself rendered');
         self::assertStringContainsString('View by presidential term', $r->body);
@@ -279,8 +279,8 @@ final class DownloadTest extends TestCase
         try {
             $compare = new CompareService(null, PopulationService::fromYears([2003 => 0], [2003 => 1]));
             self::assertFalse($compare->population()->available());
-            $csv = (new DownloadController(FrontControllerTest::source(), $compare))->handle(self::RANGE + ['per' => 'person']);
-            $page = (new FrontController(new USDebtController(FrontControllerTest::source(), $compare, ShareLinks::fromEnvironment())))
+            $csv = (new DownloadController(FrontControllerTest::source(), $compare, FrontControllerTest::clock()))->handle(self::RANGE + ['per' => 'person']);
+            $page = (new FrontController(new USDebtController(FrontControllerTest::source(), $compare, ShareLinks::fromEnvironment(), FrontControllerTest::clock())))
                 ->handle(self::RANGE + ['per' => 'person'], [])->body;
         } finally {
             ini_set('error_log', (string) $prev);

@@ -70,6 +70,7 @@ final class ShareTest extends TestCase
             new CompareService(),
             new CardRenderer('bengusa.pro/ourusdebt'),
             $this->cardCache($cacheDir ?? $this->makeTempDir() . '/cards'),
+            FrontControllerTest::clock(),
         );
     }
 
@@ -86,11 +87,11 @@ final class ShareTest extends TestCase
         }
     }
 
-    /** Daily rows for the last 90 days, so the default range (the last month) always has data. */
+    /** Daily rows for the 90 days up to the tests' "today", so the default range (the last month) always has data. */
     private static function recentSource(): DebtSource
     {
         $entries = [];
-        $day = new DateTimeImmutable('today', new DateTimeZone('America/New_York'));
+        $day = FrontControllerTest::clock()->today();
         for ($i = 90; $i >= 0; $i--) {
             $entries[] = new DebtEntry($day->modify("-{$i} days")->format('Y-m-d'), 38.0e12 + (90 - $i) * 1.0e9);
         }
@@ -537,7 +538,7 @@ final class ShareTest extends TestCase
         $_SERVER['HTTP_HOST'] = 'evil.example';
         $_SERVER['SERVER_NAME'] = 'evil.example';
         putenv(ShareLinks::ENV_BASE_URL . '=https://Example.test/usdebt/');
-        $app = new FrontController(new USDebtController(FrontControllerTest::source(), new CompareService(), ShareLinks::fromEnvironment()));
+        $app = new FrontController(new USDebtController(FrontControllerTest::source(), new CompareService(), ShareLinks::fromEnvironment(), FrontControllerTest::clock()));
         $html = $app->handle(['start_date' => '2026-01-01', 'end_date' => '2026-11-09'], [])->body;
         $meta = self::meta($html);
 
@@ -716,7 +717,7 @@ final class ShareTest extends TestCase
         self::assertCardFits($renderer->lastLayout(), count($card->rows), false);
 
         // Through card.php too.
-        $cards = new CardController($source, $compare, $renderer, null);
+        $cards = new CardController($source, $compare, $renderer, null, FrontControllerTest::clock());
         self::assertPng($cards->handle(['compare' => implode(',', array_keys($terms))]));
     }
 
@@ -949,6 +950,7 @@ final class ShareTest extends TestCase
             new CompareService(),
             new CardRenderer('bengusa.pro/ourusdebt', $this->makeTempDir() . '/no-fonts-here'),
             null,
+            FrontControllerTest::clock(),
         );
         $response = $cards->handle(['start_date' => '2026-10-01', 'end_date' => '2026-11-09']);
 

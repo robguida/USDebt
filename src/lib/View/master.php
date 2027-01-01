@@ -4,6 +4,7 @@
  * a separate file, and chart data travels in a JSON data block.
  *
  * @var string $title            Page title (plain text).
+ * @var string $copyright        The footer's copyright line (plain text).
  * @var string $notice           Already-rendered HTML (stale-data notice) or ''.
  * @var string $cards            Already-rendered HTML (headline numbers) or ''.
  * @var string $controls         Already-rendered HTML (date range + term strip).
@@ -109,7 +110,7 @@ $home_href = './' . ($home_query === '' ? '' : '?' . $home_query);
             which is published for every business day. This site saves a fresh copy once a day.
             Because it uses reported figures, it can differ from debt clocks, which show real-time estimates.</p>
         <p>You can read the code on <a href="https://github.com/robguida/USDebt" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"><?php echo Html::e(ShareText::MENU_NEW_TAB); ?></span></a>.</p>
-        <p class="copyright"><?php echo Html::e(SiteConfig::copyrightLine(new \DateTimeImmutable('now'))); ?></p>
+        <p class="copyright"><?php echo Html::e($copyright); ?></p>
     </div>
 </footer>
 </body>

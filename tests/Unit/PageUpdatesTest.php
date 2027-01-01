@@ -92,7 +92,7 @@ final class PageUpdatesTest extends TestCase
     public function testFooterShowsTheLineUnderTheGitHubLine(): void
     {
         $html = self::page();
-        $line = htmlspecialchars(SiteConfig::copyrightLine(new \DateTimeImmutable('now')), ENT_QUOTES);
+        $line = htmlspecialchars(SiteConfig::copyrightLine(FrontControllerTest::clock()->now()), ENT_QUOTES);
         self::assertMatchesRegularExpression('#GitHub[^<]*<span class="sr-only">[^<]*</span></a>\.</p>\s*<p class="copyright">' . preg_quote($line, '#') . '</p>#u', $html);
         self::assertStringContainsString('All rights reserved.', $html);
         self::assertStringContainsString('<p>You can read the code on <a href="https://github.com/robguida/USDebt" target="_blank" rel="noopener noreferrer">GitHub', $html);

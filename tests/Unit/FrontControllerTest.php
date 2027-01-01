@@ -12,12 +12,14 @@ use USDebt\Exception\DataUnavailableException;
 use USDebt\Exception\HttpException;
 use USDebt\Model\DebtDataset;
 use USDebt\Model\DebtEntry;
+use USDebt\Service\Clock;
 use USDebt\Service\CompareService;
 use USDebt\Service\DebtRepository;
 use USDebt\Service\DebtSource;
 use USDebt\Service\FiscalDataClient;
 use USDebt\Service\Html;
 use USDebt\Service\PresidentService;
+use USDebt\Service\ShareLinks;
 use USDebt\Tests\Support\FakeHttpFetcher;
 use USDebt\Tests\Support\TempDir;
 
@@ -30,9 +32,17 @@ final class FrontControllerTest extends TestCase
         $this->removeTempDir();
     }
 
+    /** "Today" for every test page: just after the sample data's last day, so the default range has data. */
+    public const TODAY = '2026-11-12';
+
+    public static function clock(string $day = self::TODAY): Clock
+    {
+        return new Clock(new \DateTimeImmutable($day . ' 12:00:00', new \DateTimeZone('America/New_York')));
+    }
+
     public static function app(DebtSource $source): FrontController
     {
-        return new FrontController(new USDebtController($source, new CompareService()));
+        return new FrontController(new USDebtController($source, new CompareService(), new ShareLinks(), self::clock()));
     }
 
     /** Weekly rows from 1993 to 2026 so every term has data. */

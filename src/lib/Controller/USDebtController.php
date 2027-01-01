@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace USDebt\Controller;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use Throwable;
 use USDebt\Exception\UserFacingException;
 use USDebt\Model\DebtDataset;
@@ -19,6 +18,7 @@ use USDebt\Model\Per;
 use USDebt\Model\RequestModel;
 use USDebt\Model\ShareCard;
 use USDebt\Service\ChartData;
+use USDebt\Service\Clock;
 use USDebt\Service\CompareService;
 use USDebt\Service\DebtSource;
 use USDebt\Service\Html;
@@ -37,11 +37,13 @@ class USDebtController
 
     /**
      * @param ShareLinks $shareLinks  Absolute links for the link preview tags. Defaults to the production address.
+     * @param Clock      $clock       Today and now. Defaults to the real clock.
      */
     public function __construct(
         private readonly DebtSource $debtSource,
         private readonly CompareService $compareService,
         private readonly ShareLinks $shareLinks = new ShareLinks(),
+        private readonly Clock $clock = new Clock(),
     ) {
         $this->shareCards = new ShareCardBuilder($compareService);
     }
@@ -57,10 +59,10 @@ class USDebtController
      *
      * @throws UserFacingException  The start date is after the end date.
      */
-    public static function resolveRange(RequestModel $requestModel): void
+    public static function resolveRange(RequestModel $requestModel, DateTimeImmutable $today): void
     {
         if ($requestModel->getEndDate() === null) {
-            $requestModel->setEndDate(self::today());
+            $requestModel->setEndDate($today);
         }
         if ($requestModel->getStartDate() === null) {
             $requestModel->setStartDate(self::monthsBefore($requestModel->getEndDate(), 1));
@@ -77,7 +79,7 @@ class USDebtController
     {
         // The home page (no dates picked) shares as the home page, not as fixed dates.
         $explicitDates = $requestModel->getStartDate() !== null || $requestModel->getEndDate() !== null;
-        self::resolveRange($requestModel);
+        self::resolveRange($requestModel, $this->clock->today());
 
         $per = $requestModel->per();
         $dataset = $this->debtSource->load();
@@ -222,6 +224,7 @@ class USDebtController
             'site_name' => SiteConfig::NAME,
             'per_query' => $requestModel->per()->query(),
             'notice' => $notice,
+            'copyright' => SiteConfig::copyrightLine($this->clock->now()),
             'per_switch' => $this->loadFile('per_switch.php', [
                 'options' => self::perLinks($requestModel, $viewQuery),
                 'label' => ShareText::PER_SWITCH_LABEL,
@@ -345,7 +348,7 @@ class USDebtController
      */
     private function getSearchForm(RequestModel $requestModel, string $viewQuery): string
     {
-        $today = self::today();
+        $today = $this->clock->today();
         // Compare and error pages have no range of their own: prefill the default (last month).
         $end = $requestModel->getEndDate()?->format('Y-m-d') ?? $today->format('Y-m-d');
         $start = $requestModel->getStartDate()?->format('Y-m-d') ?? self::monthsBefore($today, 1)->format('Y-m-d');
@@ -457,11 +460,6 @@ class USDebtController
         $target = $date->modify('first day of this month')->modify('-' . $months . ' months');
         $day = min((int) $date->format('j'), (int) $target->format('t'));
         return $target->setDate((int) $target->format('Y'), (int) $target->format('n'), $day);
-    }
-
-    private static function today(): DateTimeImmutable
-    {
-        return new DateTimeImmutable('today', new DateTimeZone('America/New_York'));
     }
 
     /**
