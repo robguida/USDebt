@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace USDebt\Tests\Unit;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use Error;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -977,14 +976,13 @@ final class ShareTest extends TestCase
     {
         self::requireGd();
         $dir = $this->makeTempDir();
-        $today = (new DateTimeImmutable('now', new DateTimeZone('America/New_York')))->format('Y-m-d');
         file_put_contents($dir . '/' . DebtRepository::CACHE_FILE, json_encode([
             'version' => 1,
-            'saved_on' => $today,
+            'saved_on' => FrontControllerTest::TODAY,
             'rows' => [['2026-10-01', 37.9e12], ['2026-10-15', 38.0e12], ['2026-11-02', 38.2e12]],
         ]));
         $fetcher = new FakeHttpFetcher(FakeHttpFetcher::body([]));
-        $repo = new DebtRepository(new FiscalDataClient($fetcher), $dir, null, null, DebtRepository::RETRY_AFTER_SECONDS, 0.0, null, $dir . '/markers');
+        $repo = new DebtRepository(new FiscalDataClient($fetcher), $dir, null, static fn () => FrontControllerTest::clock()->now(), DebtRepository::RETRY_AFTER_SECONDS, 0.0, null, $dir . '/markers');
 
         self::assertPng($this->cards($repo, $dir . '/cards')->handle(['start_date' => '2026-10-01', 'end_date' => '2026-11-02']));
         self::assertSame([], $fetcher->calls, 'no Treasury call');

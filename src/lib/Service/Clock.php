@@ -8,9 +8,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * "Now" and "today" for one request, in America/New_York. With no argument it
- * is the real clock. Tests pass a fixed moment, so their results do not change
- * as the calendar moves.
+ * "Now" and "today" in America/New_York, read fresh each time it is asked.
+ * With no argument it is the real clock. Tests pass a fixed moment, so their
+ * results do not change as the calendar moves.
  */
 final class Clock
 {

@@ -2,7 +2,7 @@
 
 Source of truth for anyone (human or tool) working on this project.
 Owner: Rob Guida (RandBMedia, his own company; not a client project).
-Last updated: 2026-11-14 (USD-12).
+Last updated: 2027-01-01 (USD-46).
 
 ## 1. What it is
 
@@ -51,7 +51,7 @@ Every PHP file under `src/lib` and `src/Public` must be named here. A test (`tes
     - **i.** `Service/TrendService.php` — the straight trend line and its projection, and the growth curve (least squares on ln(value)) and its projection.
     - **j.** `Service/CompareService.php` — checks the picked terms and builds the Compare series, with each line's exact total change.
         - **i.** `Service/TableCsv.php` — builds the CSV: the same rows as the Table (newest first), amounts as plain 2-decimal numbers, a guard against spreadsheet formulas, and the file name `our-us-debt_<start>_to_<end>[_per-person|_per-household].csv`.
-        - **ii.** `Service/Clock.php` — "now" and "today" (America/New_York) for one request: the default date range, quick ranges, date pickers and the footer year. The real clock unless a fixed moment is passed in, which only tests do.
+        - **ii.** `Service/Clock.php` — "now" and "today" (America/New_York), read fresh each time it is asked, for the default date range, quick ranges, date pickers and the footer year. The real clock unless a fixed moment is passed in, which only tests do.
     - **k.** `Service/StatsCalculator.php`, `Service/ChartData.php`, `Service/Html.php` — stats, chart data shaping, safe HTML output.
     - **l.** `Service/PresidentService.php` — fixed list of presidential terms (name, term start and end dates, photo file name). Chart colours are not here.
     - **m.** `Service/ValidateDateTime.php` — date checks.
